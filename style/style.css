@@ -1,18 +1,29 @@
-.riscado{
+/* GLOBAL STYLES */
+* {
+    box-sizing: border-box;
+}
+
+/* Applies a strikethrough effect to completed tasks */
+.taskDoneText {
     text-decoration: line-through;
-} /*Mudar o lugar disso*/
-body{
+}
+
+body {
     font-family: Arial, Helvetica, sans-serif;
 }
-/*SEÇÃO LISTA*/
-#listaExibida{
+
+/*LIST SECTION*/
+/* Main container that holds the task list */
+#taskListContainer {
     padding-left: 10px;
     border: 1px solid rgb(240, 242, 246);
     border-radius: 12px;
     background-color: rgba(248, 249, 251);
     box-shadow: 2px 3px 10px rgb(152, 154, 156);
 }
-#formulario{
+
+/* Container for the task creation form */
+#forms {
     border: 1px solid rgb(240, 242, 246);
     border-radius: 12px;
     box-shadow: 2px 3px 12px rgb(81, 83, 83);
@@ -21,98 +32,147 @@ body{
     padding-top: 5px;
     margin: 15px 0px;
 }
-/*INPUT PARA DIGITAR A DESCRIÇÃO*/
-#descricao{
+
+/* Styles the task description input field */
+#description {
     border-radius: 7px;
     height: 30px;
-    width: 96%; /*ALTERAR DEPOIS PARA FICAR COM A LARGURA DA SEÇÃO*/
+    width: 96%;
     border: 1px solid rgb(222, 224, 226);
     padding: 5px;
     padding-left: 15px;
 }
-#descricao::placeholder{
+
+#description::placeholder {
     color: rgb(165, 168, 170);
 }
-#listaTarefas{
-    list-style: none;
-    padding: 0px;
+
+.textDesc {
+    display: block;
+    margin: 16px 0px;
 }
-/*NAV BAR*/
-#listaNav{ 
+
+#tasksField {
+    list-style: none;
+}
+
+/* Navigation layout and task filters */
+#navList {
     display: inline-flex;
     list-style: none;
-    width: 200px;
+    width: auto;
+    padding: 0;
     gap: 20px;
+    align-items: center;
+    flex-wrap: wrap;
 }
-#textoNav{
+
+#navList button {
+    height: 40px;
+
+}
+
+#navText {
     display: inline-block;
     margin-left: 10px;
 }
-#navLinks{
+
+#navLinks {
     display: inline-flex;
 }
-#separadorNav{
+
+#navSeparator {
     font-size: x-large;
     color: rgb(213, 215, 219);
 }
-.altaPrioridadeNav{
+
+/* Shared styles for the priority filter buttons */
+#filterHighNav,
+#filterMediumNav,
+#filterLowNav {
     font-size: 14px;
     font-weight: bold;
+    border-radius: 5px;
+    padding: 11px 23px;
+    margin-right: 10px;
+    cursor: pointer;
+}
+
+/* Individual colors for each priority filter */
+#filterHighNav {
     color: #b93a3b;
     border: 1px solid #fac5ca;
-    border-radius: 5px;
     background-color: #feeded;
-    padding: 11px 23px;
-    margin-right: 10px;
-    cursor: pointer;
 }
-.mediaPrioridadeNav{
-    font-size: 14px;
-    font-weight: bold;
+
+#filterMediumNav {
     color: #a66d32;
     border: 1px solid rgb(231, 198, 115);
-    border-radius: 5px;
     background-color: #faf1da;
-    padding: 11px 23px;
-    margin-right: 10px;
-    cursor: pointer;
 }
-.baixaPrioridadeNav{
-    text-align: center;
-    font-size: 14px;
-    font-weight: bold;
+
+#filterLowNav {
     color: #408637;
     border: 1px solid rgb(192, 223, 192);
-    border-radius: 5px;
     background-color: #eaf7ea;
-    padding: 11px 23px;
-    margin-right: 10px;
-    cursor: pointer;
 }
-.altaPrioridadeNav:hover, 
-.mediaPrioridadeNav:hover,
-.baixaPrioridadeNav:hover
-{
-    opacity: 65%;
-}
-.filtros{
+
+.navFilters button {
     border: 1px solid rgb(231, 233, 236);
     border-radius: 5px;
     padding: 10px 22px;
 }
-.filtros:hover{
+
+/* Applies hover effects only on devices that support hovering */
+@media (hover: hover) {
+    .navFilters button:hover {
+        color: white;
+        background-color: #306cf3;
+        cursor: pointer;
+    }
+
+    #filterHighNav:hover,
+    #filterMediumNav:hover,
+    #filterLowNav:hover,
+    .filterSelectedNav:hover{
+        opacity: 0.65;
+    } 
+}
+
+/* Highlights the currently selected status filter */
+.filterSelectedNav {
     color: white;
     background-color: #306cf3;
-    cursor: pointer;
 }
-/*RADIOS DE PRIORIDADE*/
-.niveis{
+
+/* Highlights the currently selected priority filter */
+#filterHighNav.priorityFilterSelected {
+    color: #b93a3b;
+    border-color: #f796a0;
+    background-color: #f8dbdb;
+}
+
+#filterMediumNav.priorityFilterSelected {
+    color: #af712e;
+    border-color: rgb(228, 191, 98);
+    background-color: #f8e8be;
+}
+
+#filterLowNav.priorityFilterSelected {
+    color: #3c8a32;
+    border-color: rgb(170, 221, 170);
+    background-color: #d1f5d1;
+}
+
+/* Priority Selection */
+.levels {
     display: flex;
     gap: 12px;
     margin-bottom: 12px;
 }
-/*REGRAS PARA A PRIORIDADE DENTRO DA TAREFA*/
-.baixaPrioridadeEl{
+
+/* Defines the appearance of each priority label displayed in a task */
+.lowPriorityEl {
     font-size: 14px;
     font-weight: bold;
     color: #408637;
@@ -122,7 +182,8 @@ body{
     padding: 5px 9px;
     margin: 0px 10px;
 }
-.mediaPrioridadeEl{
+
+.mediumPriorityEl {
     font-size: 14px;
     font-weight: bold;
     color: #a66d32;
@@ -132,7 +193,8 @@ body{
     padding: 5px 9px;
     margin: 0px 10px;
 }
-.altaPrioridadeEl{
+
+.highPriorityEl {
     font-size: 14px;
     font-weight: bold;
     color: #b93a3b;
@@ -143,67 +205,93 @@ body{
     margin: 0px 10px;
 }
 
-.customCheckbox{
-    appearance: none;
-    width: 20px;
-    height: 20px;
-    background-color: white;
+/* Hides the default checkbox to display a custom version */
+.customCheckbox {
+    display: none;
+}
+
+/* CHECKBOX AREA */
+/*Creates the visual appearance of the custom checkbox */
+.customLabel {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    width: 18px;
+    height: 18px;
     border: 1px solid rgb(213, 215, 219);
     border-radius: 3px;
-    vertical-align: middle;
+    margin-right: 10px;
+    cursor: pointer;
 }
 
-.customCheckbox:checked::before{
+/* Changes the checkbox appearance when the associated task is completed */
+.customCheckbox:checked+.customLabel {
+    background-color: #306cf3;
+    border-color: #306cf3;
+}
+
+.customCheckbox:checked+.customLabel::after {
     content: "✔";
     color: white;
-    background-color: #306cf3;
 }
 
+input[type="checkbox"] {
+    transform: translateY(-2px);
+}
 
-.campoBotao{
+/* Allow long task descriptions to break onto multiple lines */
+.customText {
+    margin-right: 5px;
+    overflow-wrap: anywhere;
+}
+
+.textPriority {
+    margin-left: 3px;
+}
+
+.buttonField {
     padding-bottom: 12px;
 }
-/*FAZER UM MODO CLARO E UM MODO ESCURO*/
-/*CUSTOMIZAÇÃO PARA AS TAREFAS DENTRO DA LISTA*/
-.tasks{
+
+/* Defines the layout and appearance of individual task cards */
+.tasksClass {
     display: flex;
     align-items: center;
     border: 1px solid rgb(213, 215, 219);
     box-shadow: 2px 3px 10px rgb(204, 205, 209);
     border-radius: 5px;
     padding: 10px;
-    margin: 10px 0px;
+    margin: 10px 40px 5px 0px;
 }
 
-.taskLow{
+.taskLow {
     border-left: 4px solid green;
 }
 
-.taskMedium{
+.taskMedium {
     border-left: 4px solid goldenrod;
 }
 
-.taskHigh{
+.taskHigh {
     border-left: 4px solid red;
 }
-/*ALTERANDO BOTÃO DE EXCLUIR TAREFA*/
 
-.botaoExcluirTarefa{
+/* Styles the task deletion button */
+.botaoExcluirTarefa {
     border: 1px solid red;
-    /*background-color: rgb(197, 159, 159);*/
     cursor: pointer;
     border-radius: 5px;
-    background-image: url("/img/51eab674-5e8d-4eab-8b80-577b22c01745.png");
+    background-image: url("../img/51eab674-5e8d-4eab-8b80-577b22c01745.png");
     background-repeat: no-repeat;
     background-position: center;
     background-size: 150px;
     width: 35px;
     height: 35px;
-    margin-left: auto;
+    margin-left: 20px;
 }
 
-/*BOTÃO DE ADICIONAR TAREFA*/
-#adicionarTarefa{
+/* Styles the button used to add new tasks */
+#addTask {
     background-color: #306cf3;
     color: white;
     padding: 10px;
@@ -212,30 +300,80 @@ body{
     word-spacing: 4px;
     cursor: pointer;
 }
-#adicionarTarefa:hover{
+
+#addTask:hover {
     background-color: #5b88f1;
 }
-/*ALTERANDO OS RADIO BUTTONS DA ESCOLHA DA PRIORIDADE*/
-#baixaRadio{
+
+/* Styles the buttons used to edit or cancel task editing */
+.editTaskButton {
+    display: inline-block;
+    border: 1px solid rgb(56, 57, 58);
+    cursor: pointer;
+    border-radius: 5px;
+    background-image: url("../img/editar-icon-svg.svg");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 20px;
+    width: 35px;
+    height: 35px;
+    margin-left: auto;
+}
+
+.cancelEditButton {
+    display: inline-block;
+    border: 1px solid rgb(221, 143, 143);
+    cursor: pointer;
+    border-radius: 5px;
+    background-image: url("/img/cancelarEdit-icon.png");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 20px;
+    width: 35px;
+    height: 35px;
+    margin-left: auto;
+}
+
+.inputEdit {
+    border: 1px solid rgb(201, 202, 204);
+    border-radius: 3px;
+    margin-right: 5px;
+    height: 17px;
+}
+
+/* Prevents interactive elements from shrinking inside flex containers */
+.editTaskButton,
+.cancelEditButton,
+.botaoExcluirTarefa,
+.customCheckbox,
+.customLabel {
+    flex-shrink: 0;
+}
+
+/* RADIO BUTTON AREA */
+/* Changes the default appearance of the radio button for each priority*/
+#lowRadioButton {
     appearance: none;
     width: 17px;
     height: 17px;
     border: 2px solid green;
     border-radius: 10px;
-    /*IMPLEMENTAR MUDANÇA DE COR 
-    AO CLICAR/SEGURAR O RADIO BUTTON*/
 }
-#baixaRadio:hover{
+
+#lowRadioButton:hover {
     border-color: rgb(117, 240, 117);
 }
-#baixaRadio:hover:checked{
+
+#lowRadioButton:hover:checked {
     background-color: rgb(117, 240, 117);
 }
-#baixaRadio:checked{
+
+#lowRadioButton:checked {
     background-color: green;
     border: 1px solid rgb(5, 80, 5);
 }
-#mediaRadio{
+
+#mediumRadioButton {
     accent-color: yellow;
     appearance: none;
     width: 17px;
@@ -243,38 +381,142 @@ body{
     border: 2px solid goldenrod;
     border-radius: 10px;
 }
-#mediaRadio:hover{
+
+#mediumRadioButton:hover {
     border-color: rgb(236, 199, 104);
 }
-#mediaRadio:hover:checked{
+
+#mediumRadioButton:hover:checked {
     background-color: rgb(236, 199, 104);
 }
-#mediaRadio:checked{
+
+#mediumRadioButton:checked {
     background-color: goldenrod;
     border: 1px solid rgb(170, 130, 27);
 }
-#altaRadio{
+
+#highRadioButton {
     appearance: none;
     width: 17px;
     height: 17px;
     border: 2px solid red;
     border-radius: 10px;
 }
-#altaRadio:hover{
+
+#highRadioButton:hover {
     border-color: rgb(241, 145, 145);
 }
-#altaRadio:hover:checked{
+
+#highRadioButton:hover:checked {
     background-color: rgb(241, 145, 145);
 }
-#altaRadio:checked{
+
+#highRadioButton:checked {
     background-color: red;
     border: 1px solid rgb(95, 7, 7);
 }
 
-/*
-input[name="escola"][value="Media"]{
-    
+/*REDIMENSIONAMENTO PARA TABLETS*/
+@media (max-width: 768px) {
+
+    #taskListContainer,
+    #forms {
+        padding: 12px;
+        margin: 10px 5px;
+    }
+
+    #navList {
+        gap: 10px;
+    }
+
+    #navList button,
+    #filterHighNav,
+    #filterMediumNav,
+    #filterLowNav {
+        padding: 8px 12px;
+        font-size: 12px;
+    }
+
+    .tasksClass {
+        margin: 10px 5px;
+        flex-wrap: wrap;
+        gap: 5px;
+    }
+
+    #description {
+        width: 100%;
+    }
 }
-input[name="escola"][value="Alta"]{
-    
-}*/
+
+/* Responsive adjustments for mobile screens */
+@media (max-width: 480px) {
+    body {
+        font-size: 14px;
+        margin: 8px;
+    }
+
+    #intro h1 {
+        font-size: 24px;
+    }
+
+    #navList {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    #navSeparator {
+        display: none;
+    }
+
+    #navList button,
+    #filterHighNav,
+    #filterMediumNav,
+    #filterLowNav {
+        padding: 7px 10px;
+        font-size: 12px;
+        height: auto;
+        margin: 0px;
+    }
+
+    .tasksClass {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        margin: 10px 0px;
+        font-size: 13px;
+    }
+
+    .customLabel {
+        margin-right: 0;
+    }
+
+    /* Allows task descriptions to occupy the available space and wrap when necessary */
+    .customText {
+        flex: 1 1 calc(100% - 30px);
+        overflow-wrap: anywhere;
+        min-width: 0;
+    }
+
+    .textPriority {
+        margin-left: 26px;
+        font-size: 12px;
+    }
+
+    .lowPriorityEl,
+    .mediumPriorityEl,
+    .highPriorityEl {
+        margin: 0;
+        font-size: 12px;
+    }
+
+    .editTaskButton,
+    .cancelEditButton,
+    .botaoExcluirTarefa {
+        width: 32px;
+        height: 32px;
+        margin-left: 0;
+    }
+
+}

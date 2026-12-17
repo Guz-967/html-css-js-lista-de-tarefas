@@ -1,70 +1,88 @@
 <!DOCTYPE html>
 <html lang="pt-br">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lista de Tarefas</title>
     <link rel="stylesheet" href="style/style.css">
 </head>
+
 <body>
-    
-    <!--Seção de Cabeçalho-->
+
+    <!-- Header Section -->
     <header id="intro">
         <h1>Lista de Tarefas</h1>
         <p>Sua lista atual:</p>
     </header>
 
-    <!--Seção para exibir os filtros e as tarefas-->
-    <section id="listaExibida">
-        <span id="textoNav">Filtrar tarefas:</span>
+    <!-- Section for displaying filters and tasks -->
+    <section id="taskListContainer">
+        <span id="navText">Filtrar tarefas:</span>
         <nav id="navLinks">
-            <ul id="listaNav">
-                <li class="filtros" checked onclick="filtrarTarefasTodas()">Todas</li>
-                <li class="filtros" onclick="filtrarTarefasPendentes()">Pendentes</li>
-                <li class="filtros" onclick="filtrarTarefasConcluidas()">Concluídas</li>
-                <li id="separadorNav">|</li>
-                <!--FILTRAR POR PRIORIDADE-->
-                <li class="altaPrioridadeNav"  onclick="filtrarTarefasAltas()">Alta</li>
-                <li class="mediaPrioridadeNav" onclick="filtrarTarefasMedias()">Média</li>
-                <li class="baixaPrioridadeNav" onclick="filtrarTarefasBaixas()">Baixa</li>
+            <ul id="navList">
+                <li class="navFilters">
+                    <button type="button" id="todas" onclick="filterAllTasks()">Todas</button>
+                </li>
+                <li class="navFilters">
+                    <button type="button" id="pendentes" onclick="filterPendingTasks()">Pendentes</button>
+                </li>
+                <li class="navFilters">
+                    <button type="button" id="concluidas" onclick="filterCompletedTasks()">Concluídas</button>
+                </li>
+                <li id="navSeparator">|</li>
+
+                <!-- Filter for priority -->
+                <li>
+                    <button type="button" id="filterHighNav" onclick="filterHighTasks()">Alta</button>
+                </li>
+                <li>
+                    <button type="button" id="filterMediumNav" onclick="filterMediumTasks()">Média</button>
+                </li>
+                <li>
+                    <button type="button" id="filterLowNav" onclick="filterLowTasks()">Baixa</button>
+                </li>
+
             </ul>
         </nav>
-        <ul id="listaTarefas">
-            <li id="semTarefasLi">Sua lista não tem nenhuma tarefa no momento.</li>
+        <ul id="tasksField">
+            <li id="noTasksLi">Sua lista não possui nenhuma tarefa no momento.</li>
         </ul>
     </section>
-    
-    <!--Seção para adicionar as tarefas-->
-    <!--Escrever a descrição-->
-    <section id="formulario">
-        <p>Digite a  descrição da tarefa que você quer adicionar dentro da lista</p>
-        <input type="text" placeholder="Ex: Treinar às 15:00" id="descricao">
-        <p>Escolha o nível de prioridade da tarefa que você vai adicionar</p>
-    
-        <!--Selecionar o nível de prioridade-->
-        <div class="niveis">
+
+    <!-- Section for adding tasks-->
+    <!-- Write the description -->
+    <section id="forms">
+        <label for="description" class="textDesc">Digite a descrição da tarefa que você quer adicionar dentro da
+            lista</label>
+        <input type="text" placeholder="Ex: Treinar às 15:00" id="description">
+        <p>option o nível de prioridade da tarefa que você vai adicionar</p>
+
+        <!-- Select the priority level -->
+        <div class="levels">
             <div>
-                <input type="radio" id="baixaRadio" name="escolha" value="Baixa" checked>
-                <label for="baixaRadio">Baixa</label>
+                <input type="radio" id="lowRadioButton" name="option" value="Low" checked>
+                <label for="lowRadioButton">Baixa</label>
             </div>
 
             <div>
-                <input type="radio" id="mediaRadio" name="escolha" value="Média">
-                <label for="mediaRadio" class="media">Média</label>
+                <input type="radio" id="mediumRadioButton" name="option" value="Medium">
+                <label for="mediumRadioButton" class="media">Média</label>
             </div>
 
             <div>
-                <input type="radio" id="altaRadio" name="escolha" value="Alta">
-                <label for="altaRadio">Alta</label>
+                <input type="radio" id="highRadioButton" name="option" value="High">
+                <label for="highRadioButton">Alta</label>
             </div>
         </div>
 
-        <!--Adicionar a tarefa de fato-->
-        <div class="campoBotao">
-            <button id="adicionarTarefa">+ Adicionar Tarefa</button>
+        <!-- Add task button -->
+        <div class="buttonField">
+            <button type="button" id="addTask">+ Adicionar Tarefa</button>
         </div>
     </section>
-    
+
     <script src="script/script.js"></script>
 </body>
+
 </html>

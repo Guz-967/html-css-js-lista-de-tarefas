@@ -1,197 +1,409 @@
-//Classe para definir as propriedades dos objetos tarefa
-class Tarefa { 
-    static contadorId = 1
-    concluida = false
-    prioridade = "Baixa"
+class Task {
+    static countId = 1
+    completed = false
+    priority = "Low"
 
-    constructor(descricao) {
-        this.id = Tarefa.contadorId++
-        this.descricao = descricao
+    constructor(description) {
+        this.id = Task.countId++
+        this.description = description
     }
 }
 
-//Função factory para instanciar os objetos tarefa passando a descrição no constructor
-function criarObjetoTarefa(descricao) { 
-    let tarefa = new Tarefa(descricao)
-    //POSSÍVEL LUGAR PARA SALVAR COM LOCALSTORAGE
-    return tarefa
+let tasksArray = []
+
+function createObjectTask(description) {
+    let task = new Task(description)
+    return task
 }
 
-//Verifica se o usuário pressionou a teclaenter, caso sim, a função
-function pressionarEnter(event) {
+function pressEnter(event) {
     if (event.key == 'Enter') {
-        verificarCampos()
+        verifyFields()
     }
-
 }
 
-//Função para verificar se os campos da descrição e radio button estão vazios
-function verificarCampos() {
-    let desc = document.querySelector("#descricao")
-    let prio = document.querySelector('input[name="escolha"]:checked')
+function verifyFields() {
+    let desc = document.querySelector("#description")
+    let prio = document.querySelector('input[name="option"]:checked')
 
-    if (desc.value == "") {
-        alert("Descrição inváida")
+    if (desc.value.trim() === "") {
+        alert("Descrição inválida")
     } else if (!prio) {
         alert("Adicione o nível de prioridade")
     } else {
-        criarTarefa(desc)
+        createTask(desc)
     }
 }
-//Adicionando o evento click no botao para chamar a função VerificarCampos
-document.querySelector("#adicionarTarefa").addEventListener("click", verificarCampos)
 
-function criarTarefa(desc) {
-    let tarefa = criarObjetoTarefa(desc.value)
-    verificarPrioridade(tarefa)
-    ordenarTarefas(tarefa)
+document.querySelector("#addTask").addEventListener("click", verifyFields)
+
+function createTask(desc) {
+    let task = createObjectTask(desc.value)
+    verifyPriority(task)
+    sortTasks(task, tasksArray)
 
     desc.value = ""
 }
 
-function inserirTarefaDOM(elementoLista, objetoTarefa) { //
+function addTaskToDOM(listElement, taskObject) {
+    let [check, label] = createCheckbox(taskObject)
+    listElement.prepend(label)
+    listElement.prepend(check)
 
-    if (arrayTarefas.length <= 0) { //Verifica se é a primeira tarefa para remover o parágrafo
-        let sem = document.querySelector('#semTarefasLi')
-        sem.remove()
-    }
-
-    let check = criarCheckbox(objetoTarefa) //Criar um checkbox para a tarefa
-    elementoLista.prepend(check)
-
-    if(objetoTarefa.concluida == true){
+    if (taskObject.completed == true) {
         check.checked = true
     }
 
-    let butao = document.createElement('button')
-    butao.classList.add('botaoExcluirTarefa')
-    //Tirei o texto do botão para colocar a lixeira no lugar
-    elementoLista.append(butao)
-    butao.addEventListener('click', () => { excluirTarefa(elementoLista, objetoTarefa) })
+    let button = document.createElement('button')
+    let edit = document.createElement('button')
+    edit.type = "button"
+    edit.classList.add('editTaskButton')
+    button.classList.add('botaoExcluirTarefa')
+    button.type = "button"
+    listElement.append(edit, button)
 
-    check.addEventListener('change', () => { verificarTarefaFeita(check, elementoLista, objetoTarefa) })
+    button.addEventListener('click', () => { deleteTask(taskObject) })
+    edit.addEventListener('click', () => { editTask(listElement, taskObject) })
+    check.addEventListener('change', () => { verifyCompletedTask(check, listElement, taskObject) })
 }
 
-function criarCheckbox(objetoTarefa) {
+function createCheckbox(taskObject) {
     let check = document.createElement('input')
     check.type = 'checkbox'
     check.name = 'marcar'
-    check.id = `marcar: ${objetoTarefa.id}`
+    check.id = `marcar: ${taskObject.id}`
     check.classList.add("customCheckbox")
-    return check
+
+    let label = document.createElement('label')
+    label.htmlFor = check.id
+    label.classList.add("customLabel")
+
+    return [check, label]
 }
 
-let arrayTarefas = []
+// Adds the task to the array, sorts it by priority, and updates the list
+function sortTasks(task, generalArray) {
+    generalArray.push(task)
+    const sortPriorities = { "High": 2, "Medium": 1, "Low": -1 }
 
-function ordenarTarefas(tarefa) {
-    //OUTRO POSSÍVEL LUGAR PRA SALVER COM LOCALSTORAGE
-
-    arrayTarefas.push(tarefa)
-    const ordemPrioridades = { "Alta": 2, "Média": 1, "Baixa": -1 }
-
-    arrayTarefas.sort((t1, t2) => {
-        return ordemPrioridades[t2.prioridade] - ordemPrioridades[t1.prioridade]
+    generalArray.sort((t1, t2) => {
+        return sortPriorities[t2.priority] - sortPriorities[t1.priority]
     })
 
-    reconstruirLista()
+    verifyFilters()
+    saveTasks()
 }
 
-//Em desnvolvimento
-function salvarTarefas(tarefa) {
-    for (let c = 0; c < arrayTarefas.length; c++) {
-        localStorage.setItem(`Tarefa - ${c}`, arrayTarefas[c])
+
+function saveTasks() {
+    localStorage.setItem("tasks", JSON.stringify(tasksArray))
+}
+
+// Retrieves saved tasks from LocalStorage and restores the ID counter
+function loadTasks() {
+    let savedTasks = localStorage.getItem("tasks")
+
+    if (savedTasks != null) {
+        tasksArray = JSON.parse(savedTasks)
+    } else {
+        tasksArray = []
     }
+
+    if (tasksArray.length > 0) {
+        Task.countId = Math.max(...tasksArray.map(item => item.id)) + 1
+    }
+
+    rebuildList(tasksArray)
+
 }
 
-function reconstruirLista(filtro) {
+document.addEventListener('DOMContentLoaded', loadTasks)
 
-    let ul = document.querySelector("#listaTarefas")
-
+// Clears the current list and rebuilds it using the received array
+function rebuildList(generalArray) {
+    let ul = document.querySelector("#tasksField")
     ul.innerHTML = ''
 
-    for (let c = 0; c < arrayTarefas.length; c++) {
-        criarLista(arrayTarefas[c])
+    if (generalArray.length === 0) {
+        let noTasksEl = document.createElement("li")
+        noTasksEl.innerText = "Sua lista não tem nenhuma tarefa no momento."
+        ul.appendChild(noTasksEl)
+
+        return
     }
-    
-    if(filtro != false){
-        alert("Tarefa criada")
+
+    for (let c = 0; c < generalArray.length; c++) {
+        renderList(generalArray[c])
+    }
+}
+
+let statusFilter
+let priorityFilter
+
+// Applies the selected status and priority filters to the tasks array
+function verifyFilters() {
+    let filteredArray = []
+    for (let c = 0; c < tasksArray.length; c++) {
+        if ((statusFilter == undefined || tasksArray[c].completed === statusFilter) && (priorityFilter == undefined || tasksArray[c].priority === priorityFilter)) {
+            filteredArray.push(tasksArray[c])
+        }
+    }
+
+    if (tasksArray.length === 0 || filteredArray.length > 0) {
+        rebuildList(filteredArray)
+    } else {
+        let ul = document.querySelector("#tasksField")
+        ul.innerHTML = "<li>Nenhuma tarefa encontrada.</li>"
     }
 }
 
 
-function criarLista(tarefa) {
+function filterAllTasks() {
+    let filter = document.querySelector("#todas")
 
-    let ul = document.querySelector("#listaTarefas")
+    if (filter.classList.contains("filterSelectedNav")) {
+        filter.classList.remove("filterSelectedNav")
+    } else {
+        statusFilter = undefined
+        priorityFilter = undefined
+
+        document.querySelector("#pendentes").classList.remove("filterSelectedNav")
+        document.querySelector("#concluidas").classList.remove("filterSelectedNav")
+        document.querySelector("#filterLowNav").classList.remove("priorityFilterSelected")
+        document.querySelector("#filterMediumNav").classList.remove("priorityFilterSelected")
+        document.querySelector("#filterHighNav").classList.remove("priorityFilterSelected")
+
+        filter.classList.add("filterSelectedNav")
+    }
+
+    verifyFilters()
+}
+
+function filterPendingTasks() {
+    let filter = document.querySelector("#pendentes")
+
+    if (filter.classList.contains("filterSelectedNav")) {
+        statusFilter = undefined
+        filter.classList.remove("filterSelectedNav")
+    } else {
+        statusFilter = false
+
+        document.querySelector("#todas").classList.remove("filterSelectedNav")
+        document.querySelector("#concluidas").classList.remove("filterSelectedNav")
+        filter.classList.add("filterSelectedNav")
+    }
+
+    verifyFilters()
+}
+
+function filterCompletedTasks() {
+    let filter = document.querySelector("#concluidas")
+
+    if (filter.classList.contains("filterSelectedNav")) {
+        statusFilter = undefined
+        filter.classList.remove("filterSelectedNav")
+    } else {
+        statusFilter = true
+
+        document.querySelector("#todas").classList.remove("filterSelectedNav")
+        document.querySelector("#pendentes").classList.remove("filterSelectedNav")
+        filter.classList.add("filterSelectedNav")
+    }
+
+    verifyFilters()
+}
+
+function filterLowTasks() {
+    let filter = document.querySelector("#filterLowNav")
+
+    if (filter.classList.contains("priorityFilterSelected")) {
+        priorityFilter = undefined
+        filter.classList.remove("priorityFilterSelected")
+    } else {
+        priorityFilter = "Low"
+
+        document.querySelector("#filterMediumNav").classList.remove("priorityFilterSelected")
+        document.querySelector("#filterHighNav").classList.remove("priorityFilterSelected")
+        filter.classList.add("priorityFilterSelected")
+    }
+
+    verifyFilters()
+}
+
+
+function filterMediumTasks() {
+    let filter = document.querySelector("#filterMediumNav")
+
+    if (filter.classList.contains("priorityFilterSelected")) {
+        priorityFilter = undefined
+        filter.classList.remove("priorityFilterSelected")
+    } else {
+        priorityFilter = "Medium"
+
+        document.querySelector("#filterHighNav").classList.remove("priorityFilterSelected")
+        document.querySelector("#filterLowNav").classList.remove("priorityFilterSelected")
+        filter.classList.add("priorityFilterSelected")
+    }
+
+    verifyFilters()
+}
+
+function filterHighTasks() {
+    let filter = document.querySelector("#filterHighNav")
+
+    if (filter.classList.contains("priorityFilterSelected")) {
+        priorityFilter = undefined
+        filter.classList.remove("priorityFilterSelected")
+    } else {
+        priorityFilter = "High"
+
+        document.querySelector("#filterMediumNav").classList.remove("priorityFilterSelected")
+        document.querySelector("#filterLowNav").classList.remove("priorityFilterSelected")
+        filter.classList.add("priorityFilterSelected")
+    }
+
+    verifyFilters()
+}
+
+function renderList(task) {
+    let ul = document.querySelector("#tasksField")
     let li = document.createElement("li")
-    let textoLi = document.createElement("span")
-    let nivelPrioridadeEl = document.createElement("span")
-    textoLi.classList.add("customText")
-    li.classList.add("tasks")// 
+    let textLi = document.createElement("span")
+    let textPriority = document.createElement("span")
+    let priorityLevelEl = document.createElement("span")
+    textLi.classList.add("customText")
+    li.classList.add("tasksClass")
 
-    
-    switch(tarefa.prioridade){
-        case "Baixa":
-            nivelPrioridadeEl.innerText = "Baixa"
-            nivelPrioridadeEl.classList.add("baixaPrioridadeEl")
+
+    switch (task.priority) {
+        case "Low":
+            priorityLevelEl.innerText = "Baixa"
+            priorityLevelEl.classList.add("lowPriorityEl")
             li.classList.add("taskLow")
             break
-        case "Média":
-            nivelPrioridadeEl.innerText = "Média"
-            nivelPrioridadeEl.classList.add("mediaPrioridadeEl")
+        case "Medium":
+            priorityLevelEl.innerText = "Média"
+            priorityLevelEl.classList.add("mediumPriorityEl")
             li.classList.add("taskMedium")
             break
-        case "Alta":
-            nivelPrioridadeEl.innerText = "Alta"
-            nivelPrioridadeEl.classList.add("altaPrioridadeEl")
+        case "High":
+            priorityLevelEl.innerText = "Alta"
+            priorityLevelEl.classList.add("highPriorityEl")
             li.classList.add("taskHigh")
             break
         default:
-            alert("ERRO INSPERADO")
+            alert("ERRO INESPERADO")
     }
 
-    if(tarefa.concluida == true){
-        textoLi.classList.add("riscado")
+    if (task.completed == true) {
+        textLi.classList.add("taskDoneText")
     }
 
-    textoLi.innerHTML = `${tarefa.descricao} - Nivel de Prioridade: `
-    li.appendChild(textoLi)
-    li.append(nivelPrioridadeEl)
+    textLi.textContent = task.description
+    textPriority.textContent = `- Nivel de Prioridade: `
+    textPriority.classList.add("textPriority")
+    li.appendChild(textLi)
+    li.appendChild(textPriority)
+    li.append(priorityLevelEl)
     ul.appendChild(li)
-
-    inserirTarefaDOM(li, tarefa)
+    addTaskToDOM(li, task)
 
 }
 
-
-function excluirTarefa(elementoLista, tarefa) {
-    let ul = document.querySelector("#listaTarefas")
-
-    for (let c = 0; c < arrayTarefas.length; c++) {
-        if (arrayTarefas[c] == tarefa) {
-            arrayTarefas.splice(c, 1)
-        }
-
-        if (arrayTarefas.length <= 0) {
-            let semTarefas = document.createElement('li')
-            semTarefas.innerHTML = "Sua lista não tem nenhuma tarefa no momento."
-            ul.appendChild(semTarefas)
+function deleteTask(tarefa) {
+    for (let c = 0; c < tasksArray.length; c++) {
+        if (tasksArray[c].id == tarefa.id) {
+            tasksArray.splice(c, 1)
+            break
         }
     }
-    ul.removeChild(elementoLista)
+
+    alert("Tarefa excluída")
+    verifyFilters()
+    saveTasks()
 }
 
-function verificarPrioridade(tarefa) {
-    let prio = document.querySelector('input[name="escolha"]:checked')
+// Toggles between editing a task and canceling the editing process
+function editTask(listElement, taskObject) {
+    if (listElement.querySelector(".inputEdit")) {
+        alert("Desfazendo edição")
+        let editTaskEl = listElement.querySelector(".cancelEditButton")
+        let oldText = document.createElement('span')
+
+        editTaskEl.classList.remove("cancelEditButton")
+        editTaskEl.classList.add("editTaskButton")
+        oldText.classList.add("customText")
+        oldText.textContent = taskObject.description
+
+        if (oldText.completed) {
+            oldText.classList.add("taskDoneText")
+        }
+        listElement.querySelector(".inputEdit").replaceWith(oldText)
+        listElement.querySelector(".customCheckbox").disabled = false
+    } else {
+        listElement.querySelector(".customCheckbox").disabled = true
+        let editField = document.createElement('input')
+        let cancelEdit = listElement.querySelector(".editTaskButton")
+
+        cancelEdit.classList.remove("editTaskButton")
+        cancelEdit.classList.add("cancelEditButton")
+
+        editField.classList.add("inputEdit")
+        editField.value = taskObject.description
+        editField.placeholder = "Editando tarefa..."
+
+        listElement.querySelector(".customText").replaceWith(editField)
+        listElement.querySelector(".inputEdit").addEventListener('keyup', event => {
+            if (event.key === "Enter") {
+                sendTask(listElement, taskObject)
+                alert("Tarefa editada com sucesso!")
+            }
+        })
+
+    }
+
+}
+
+function sendTask(listElement, taskObject) {
+    let newDesc = document.createElement('span')
+    let content = listElement.querySelector(".inputEdit").value.trim()
+
+    if (content.length <= 0) {
+        alert("Descrição inválida")
+    } else {
+        let noEdit = listElement.querySelector(".cancelEditButton")
+
+        taskObject.description = content
+        newDesc.classList.add("customText")
+        newDesc.textContent = content
+
+        if (taskObject.completed) {
+            newDesc.classList.add("taskDoneText")
+        }
+
+        listElement.querySelector(".inputEdit").replaceWith(newDesc)
+        noEdit.classList.remove("cancelEditButton")
+        noEdit.classList.add("editTaskButton")
+        listElement.querySelector(".customCheckbox").disabled = false
+        saveTasks()
+    }
+
+
+}
+
+
+function verifyPriority(task) {
+    let prio = document.querySelector('input[name="option"]:checked')
 
     switch (prio.value) {
-        case "Baixa":
-            tarefa.prioridade = "Baixa"
+        case "Low":
+            task.priority = "Low"
             break
-        case "Média":
-            tarefa.prioridade = "Média"
+        case "Medium":
+            task.priority = "Medium"
             break
-        case "Alta":
-            tarefa.prioridade = "Alta"
+        case "High":
+            task.priority = "High"
             break
         default:
             alert("ERRO INSPERADO")
@@ -199,39 +411,17 @@ function verificarPrioridade(tarefa) {
 }
 
 
-document.querySelector("#descricao").addEventListener('keyup', pressionarEnter)
+document.querySelector("#description").addEventListener('keyup', pressEnter)
 
-
-function verificarTarefaFeita(input, elementoLista, tarefa) {
-
+// Update the task completion status and save the changes
+function verifyCompletedTask(input, listElement, task) {
     if (input.checked) {
-        elementoLista.querySelector(".customText").classList.add('riscado')
-        tarefa.concluida = true
+        listElement.querySelector(".customText").classList.add('taskDoneText')
+        task.completed = true
     } else {
-        elementoLista.querySelector(".customText").classList.remove('riscado')
-        tarefa.concluida = false
+        listElement.querySelector(".customText").classList.remove('taskDoneText')
+        task.completed = false
     }
 
+    saveTasks()
 }
-
-
-//Em desenvolvimento
-function filtrarTarefasTodas(){
-    reconstruirLista(false)
-}
-
-//Em desenvolvimento
-function filtrarTarefasPendentes(){
-    let ul = document.querySelector("#listaTarefas")
-
-    ul.innerHTML = ''
-
-    for (let c = 0; c < arrayTarefas.length; c++) {
-        if(!arrayTarefas[c].classList.contains("riscado")){
-            criarLista(arrayTarefas[c])
-        }
-       
-    }
-    
-}
-
